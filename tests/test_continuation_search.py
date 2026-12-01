@@ -1,0 +1,42 @@
+"""Tests for true intermediate dependency-depth continuation search."""
+from __future__ import annotations
+
+import unittest
+
+from elfcalc.continuation_search import plan_depth_layered_continuation
+
+
+class ContinuationSearchTests(unittest.TestCase):
+    def test_target_leaf_does_not_consume_intermediate_depth(self):
+        plan = plan_depth_layered_continuation(
+            (2, 3), (5,), 100, max_intermediate_depth=0
+        )
+        self.assertEqual(plan.covered_targets, frozenset((5,)))
+        self.assertEqual(plan.missing_targets, ())
+        self.assertEqual(len(plan.operations), 1)
+        self.assertTrue(plan.operations[0].is_target)
+
+    def test_one_intermediate_layer_can_unlock_target_leaf(self):
+        plan = plan_depth_layered_continuation(
+            (2, 3), (10,), 100,
+            max_intermediate_depth=1,
+            max_intermediate_nodes=2,
+            max_recipes_per_state=128,
+            max_states=512,
+        )
+        self.assertEqual(plan.covered_targets, frozenset((10,)))
+        self.assertEqual(plan.missing_targets, ())
+        self.assertEqual(len(plan.operations), 2)
+        self.assertFalse(plan.operations[0].is_target)
+        self.assertTrue(plan.operations[1].is_target)
+
+    def test_zero_intermediate_depth_does_not_invent_unreachable_target(self):
+        plan = plan_depth_layered_continuation(
+            (2, 3), (10,), 100, max_intermediate_depth=0
+        )
+        self.assertEqual(plan.covered_targets, frozenset())
+        self.assertEqual(plan.missing_targets, (10,))
+
+
+if __name__ == "__main__":
+    unittest.main()
