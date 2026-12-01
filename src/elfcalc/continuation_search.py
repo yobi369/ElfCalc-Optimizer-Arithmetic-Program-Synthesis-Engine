@@ -30,13 +30,14 @@ def _proposal_rank(
     operations: tuple[PlannedOperation, ...],
     covered: frozenset[int],
     starts: tuple[int, ...],
+    value_limit: int,
     complete: bool,
 ) -> tuple:
     try:
         peak = estimate_peak_live_values(operations, starts)
         # Each ordering is independently allocated and VM-replayed. This is
         # still not a replay of the original prefix or its physical registers.
-        schedules = schedule_value_dag_alternatives(operations, starts, 10**18)
+        schedules = schedule_value_dag_alternatives(operations, starts, value_limit)
         if not schedules:
             raise ValueError("no valid register schedule")
     except (ValueError, RuntimeError):
@@ -77,7 +78,10 @@ def plan_depth_layered_continuation(
         raise ValueError("value_limit must be a positive integer")
     if not starts:
         raise ValueError("live_values must contain at least one value")
-    if any(type(v) is not int or v <= 0 or v > value_limit for v in starts + goals):
+    if any(
+        type(v) is not int or v <= 0 or v > value_limit
+        for v in starts + goals
+    ):
         raise ValueError("frontier values and targets must be positive and within value_limit")
     if any(type(v) is not int or v < 0 for v in (max_intermediate_depth,)):
         raise ValueError("max_intermediate_depth must be a nonnegative integer")
@@ -171,7 +175,7 @@ def plan_depth_layered_continuation(
     ranked = sorted(
         candidates,
         key=lambda item: _proposal_rank(
-            item[0], item[1], starts, item[1] == goal_set
+            item[0], item[1], starts, value_limit, item[1] == goal_set
         ),
     )[:max_candidates]
     operations, covered = ranked[0]
