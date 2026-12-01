@@ -39,6 +39,12 @@ class PrefixFrontierTests(unittest.TestCase):
         self.assertEqual(frontier.registers[:2], (7, 11))
         self.assertEqual(frontier.trace, ())
 
+    def test_rejects_negative_register_before_python_negative_indexing(self):
+        puzzle = Puzzle("bad-register", (2, 3), (5,), 100)
+        program = (Instruction(-1, 0, "+", 1),)
+        with self.assertRaisesRegex(ValueError, "invalid register reference"):
+            replay_prefix(puzzle, program, 1)
+
     def test_rejects_boundary_beyond_program(self):
         puzzle = Puzzle("bounds", (2, 3), (5,), 100)
         with self.assertRaisesRegex(ValueError, "exceeds"):
