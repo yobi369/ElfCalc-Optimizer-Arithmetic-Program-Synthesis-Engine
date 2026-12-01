@@ -137,8 +137,13 @@ def _allocate_and_replay(
             if operation.right == 0 or operation.left % operation.right:
                 raise ValueError("DAG division must be exact with a nonzero divisor")
             expected = operation.left // operation.right
-        if expected <= 0 or expected > value_limit or operation.result != expected:
-            raise ValueError("DAG operation result is invalid or outside value_limit")
+        if operation.result != expected:
+            raise ValueError(
+                f"DAG operation result mismatch: declared {operation.result}, "
+                f"computed {expected}"
+            )
+        if expected <= 0 or expected > value_limit:
+            raise ValueError("DAG operation result is outside value_limit")
 
         left_slots = locations.get(operation.left)
         right_slots = locations.get(operation.right)
