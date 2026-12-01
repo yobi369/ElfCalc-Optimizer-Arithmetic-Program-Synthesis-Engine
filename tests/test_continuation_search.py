@@ -4,6 +4,7 @@ from __future__ import annotations
 import unittest
 
 from elfcalc.continuation_search import plan_depth_layered_continuation
+from elfcalc.register_schedule import schedule_value_dag_alternatives
 
 
 class ContinuationSearchTests(unittest.TestCase):
@@ -29,6 +30,20 @@ class ContinuationSearchTests(unittest.TestCase):
         self.assertEqual(len(plan.operations), 2)
         self.assertFalse(plan.operations[0].is_target)
         self.assertTrue(plan.operations[1].is_target)
+
+    def test_candidate_can_be_lowered_under_multiple_schedule_policies(self):
+        plan = plan_depth_layered_continuation(
+            (2, 3), (10,), 100,
+            max_intermediate_depth=1,
+            max_intermediate_nodes=2,
+            max_states=512,
+        )
+        schedules = schedule_value_dag_alternatives(
+            plan.operations, (2, 3), 100
+        )
+        self.assertTrue(schedules)
+        self.assertTrue(all(len(program) == len(plan.operations)
+                            for _name, program in schedules))
 
     def test_zero_intermediate_depth_does_not_invent_unreachable_target(self):
         plan = plan_depth_layered_continuation(
