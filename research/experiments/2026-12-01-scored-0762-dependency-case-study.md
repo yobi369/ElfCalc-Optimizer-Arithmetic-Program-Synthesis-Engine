@@ -19,9 +19,9 @@ The register-version dependency graph was then traced backward from each first-t
 | Largest individual target cone | 100 instructions |
 | Program nodes used by every target cone | 12 |
 | Program nodes used by at least two target cones | 158 |
-| Program nodes used by exactly one target cone | 115 |
+| Program nodes used by exactly one target cone | 115 (31 target outputs + 84 non-target ancestors) |
 
-The 12 nodes common to every target cone form a shared arithmetic core. The 115 single-target nodes are the clearest first candidates for target-local construction improvement, while the 158 nodes reused by multiple cones are where any replacement must preserve or improve sharing.
+The 12 nodes common to every target cone form a shared arithmetic core. Of the 115 nodes used by exactly one target cone, 31 are the required target-producing instructions and 84 are non-target ancestors; those 84 target-local intermediates are the clearest first candidates for construction improvement. The 158 nodes reused by multiple cones are where any replacement must preserve or improve sharing.
 
 ## What this changes in the search plan
 
