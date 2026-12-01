@@ -11,7 +11,9 @@ from typing import Iterable
 
 from .bounded_search import _cached_pair_recipes
 from .register_schedule import (
-    estimate_peak_live_values, schedule_value_dag_alternatives,
+    estimate_peak_live_values,
+    schedule_value_dag_alternatives,
+    schedule_value_dag_frontier_alternatives,
 )
 from .shared_intermediate import PlannedOperation, SharedIntermediatePlan
 
@@ -33,12 +35,18 @@ def _proposal_rank(
     starts: tuple[int, ...],
     value_limit: int,
     complete: bool,
+    frontier_registers: tuple[int | None, ...] | None = None,
 ) -> tuple:
     try:
         peak = estimate_peak_live_values(operations, starts)
         # Each ordering is independently allocated and VM-replayed. This is
         # still not a replay of the original prefix or its physical registers.
-        schedules = schedule_value_dag_alternatives(operations, starts, value_limit)
+        if frontier_registers is None:
+            schedules = schedule_value_dag_alternatives(operations, starts, value_limit)
+        else:
+            schedules = schedule_value_dag_frontier_alternatives(
+                operations, frontier_registers, value_limit
+            )
         if not schedules:
             raise ValueError("no valid register schedule")
     except (ValueError, RuntimeError):
@@ -62,6 +70,7 @@ def plan_depth_layered_continuation(
     max_recipes_per_state: int = 128,
     max_states: int = 4096,
     max_candidates: int = 64,
+    frontier_registers: Iterable[int | None] | None = None,
 ) -> SharedIntermediatePlan:
     """Search shared continuation DAGs with a true intermediate-depth bound.
 
@@ -94,6 +103,20 @@ def plan_depth_layered_continuation(
     ):
         if type(value) is not int or value < 1:
             raise ValueError(f"{name} must be an integer >= 1")
+
+    physical_frontier = None
+    if frontier_registers is not None:
+        physical_frontier = tuple(frontier_registers)
+        if len(physical_frontier) != 48:
+            raise ValueError("frontier_registers must contain exactly 48 slots")
+        physical_live = frozenset(v for v in physical_frontier if v is not None)
+        if physical_live != frozenset(starts):
+            raise ValueError("frontier_registers live values must match live_values")
+        if any(
+            v is not None and (type(v) is not int or v <= 0 or v > value_limit)
+            for v in physical_frontier
+        ):
+            raise ValueError("frontier_registers contains an invalid value")
 
     initial = _ContinuationState(
         available=frozenset(starts),
@@ -176,7 +199,8 @@ def plan_depth_layered_continuation(
     ranked = sorted(
         candidates,
         key=lambda item: _proposal_rank(
-            item[0], item[1], starts, value_limit, item[1] == goal_set
+            item[0], item[1], starts, value_limit, item[1] == goal_set,
+            physical_frontier,
         ),
     )[:max_candidates]
     operations, covered = ranked[0]
