@@ -176,3 +176,38 @@ def schedule_value_dag(operations: Sequence[object], starting_values: Sequence[i
         if operation.result not in machine.seen_values:
             raise ValueError("scheduled program did not produce every DAG value")
     return tuple(program)
+
+
+
+def schedule_value_dag_alternatives(
+    operations: Sequence[object],
+    starting_values: Sequence[int],
+    value_limit: int,
+) -> tuple[tuple[str, tuple[Instruction, ...]], ...]:
+    """Return distinct VM-replayed schedules from deterministic ordering policies.
+
+    Each schedule is independently allocated and replayed by
+    :func:`schedule_value_dag`. Invalid policies for a particular DAG are
+    skipped; the result may be empty when no policy can allocate it.
+    """
+    alternatives = []
+    seen = set()
+    for ordering in (
+        "balanced", "free_registers", "target_first", "reverse_stable"
+    ):
+        try:
+            program = schedule_value_dag(
+                operations, starting_values, value_limit, ordering=ordering
+            )
+        except (ValueError, RuntimeError):
+            continue
+        signature = tuple(
+            (instruction.destination, instruction.left,
+             instruction.operator, instruction.right)
+            for instruction in program
+        )
+        if signature in seen:
+            continue
+        seen.add(signature)
+        alternatives.append((ordering, program))
+    return tuple(alternatives)
