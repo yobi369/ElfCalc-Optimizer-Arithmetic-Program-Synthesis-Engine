@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Sequence
 
-from .machine import ArithmeticMachine, Instruction, MachineError
+from .machine import ArithmeticMachine, Instruction, MachineError, REGISTER_COUNT
 from .puzzle import Puzzle
 
 
@@ -46,9 +46,9 @@ def replay_prefix(
 ) -> PrefixFrontier:
     """Replay exactly the first N instructions and return the post-N frontier.
 
-    The boundary is one-based and inclusive. All operands and the old
-    destination are captured before executing each instruction, preserving
-    correct semantics when destination aliases either source register.
+    The boundary is one-based and inclusive; zero is also accepted to request
+    the untouched initial state. Operands and the old destination are captured
+    before execution, preserving semantics when destination aliases a source.
     """
     if type(through_instruction) is not int or through_instruction < 0:
         raise ValueError("through_instruction must be a nonnegative integer")
@@ -62,12 +62,17 @@ def replay_prefix(
     )
     trace: list[InstructionTrace] = []
     for offset, instruction in enumerate(program[:through_instruction], start=1):
-        try:
-            left = machine.registers[instruction.left]
-            right = machine.registers[instruction.right]
-            old_destination = machine.registers[instruction.destination]
-        except (IndexError, AttributeError) as exc:
-            raise ValueError(f"invalid register reference at instruction {offset}") from exc
+        indexes = (
+            getattr(instruction, "left", None),
+            getattr(instruction, "right", None),
+            getattr(instruction, "destination", None),
+        )
+        if any(type(index) is not int or not 0 <= index < REGISTER_COUNT for index in indexes):
+            raise ValueError(f"invalid register reference at instruction {offset}")
+        left_index, right_index, destination_index = indexes
+        left = machine.registers[left_index]
+        right = machine.registers[right_index]
+        old_destination = machine.registers[destination_index]
         if left is None or right is None:
             raise ValueError(f"uninitialized source at instruction {offset}")
         try:
