@@ -43,3 +43,19 @@ For the exact puzzle/program pair:
 6. Compare complete instruction count with the 130,974 portfolio incumbent. Keep the incumbent unless a complete, exact, strict improvement is proven.
 
 No frontier, candidate score, or improvement is claimed in this checkpoint.
+
+
+## Sparse-register continuation allocator update
+
+The register scheduler now has an exact-frontier path:
+
+- `schedule_value_dag_from_frontier(operations, frontier_registers, value_limit, ordering=...)` accepts the full 48-slot post-prefix register snapshot, including `None` holes.
+- It retains the original physical register indices; it does not compact live values.
+- It chooses an unused slot first, then a register whose resident value has no remaining DAG uses.
+- It independently replays the suffix after restoring the exact sparse register snapshot into the VM.
+- `schedule_value_dag_frontier_alternatives` tries the four deterministic policies from the same sparse snapshot.
+- The compact scheduler now also accepts its `ordering` argument, fixing the planner/scheduler interface mismatch.
+- Added `tests/test_sparse_frontier_schedule.py` for source-register preservation, alternative schedules, and invalid frontier size.
+- Fixed the missing `dataclass` import in `continuation_search.py`.
+
+**Verification status:** source files and tests were committed and fetched back from GitHub. Tests and the actual puzzle-prefix replay have not been executed. This is an implementation checkpoint, not evidence of a valid improved candidate. The exact instruction-44 frontier, full suffix replay, and comparison against the 130,974-instruction incumbent remain outstanding.
