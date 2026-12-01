@@ -6,6 +6,7 @@ and replay proposals against the original VM before accepting them.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import Iterable
 
 from .bounded_search import _cached_pair_recipes
