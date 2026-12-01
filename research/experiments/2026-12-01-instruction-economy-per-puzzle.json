@@ -1,1 +1,200 @@
-__JSON_CONTENT__
+{
+  "schema_version": 1,
+  "candidate_sha256": "90f68edb0ebef9c7f2c1839dbc0935cabc13066c60f3de989e0320d49b5d2f36",
+  "puzzles_sha256": "b0c70d849eca078a0e1cf9a4f7b47fd40b7435663f6f84de6725f84724500428",
+  "puzzle_count": 1000,
+  "total_instructions": 130974,
+  "missing_targets": 26898,
+  "useful_intermediates": 104076,
+  "dead_intermediates": 0,
+  "duplicate_results": 0,
+  "mean_instructions_per_puzzle": 130.974,
+  "median_instructions_per_puzzle": 117,
+  "mean_intermediates_per_missing_target": 3.689,
+  "median_intermediates_per_missing_target": 2.967,
+  "top_by_intermediates_per_target": [
+    [
+      "scored_0762",
+      273,
+      31,
+      242,
+      7.806
+    ],
+    [
+      "scored_0728",
+      255,
+      29,
+      226,
+      7.793
+    ],
+    [
+      "scored_0808",
+      246,
+      28,
+      218,
+      7.786
+    ],
+    [
+      "scored_0002",
+      245,
+      28,
+      217,
+      7.75
+    ],
+    [
+      "scored_0312",
+      245,
+      28,
+      217,
+      7.75
+    ],
+    [
+      "scored_0848",
+      245,
+      28,
+      217,
+      7.75
+    ],
+    [
+      "scored_0982",
+      271,
+      31,
+      240,
+      7.742
+    ],
+    [
+      "scored_0075",
+      253,
+      29,
+      224,
+      7.724
+    ],
+    [
+      "scored_0031",
+      244,
+      28,
+      216,
+      7.714
+    ],
+    [
+      "scored_0107",
+      244,
+      28,
+      216,
+      7.714
+    ],
+    [
+      "scored_0258",
+      270,
+      31,
+      239,
+      7.71
+    ],
+    [
+      "scored_0331",
+      243,
+      28,
+      215,
+      7.679
+    ],
+    [
+      "scored_0405",
+      269,
+      31,
+      238,
+      7.677
+    ],
+    [
+      "scored_0690",
+      260,
+      30,
+      230,
+      7.667
+    ],
+    [
+      "scored_0051",
+      277,
+      32,
+      245,
+      7.656
+    ]
+  ],
+  "top_by_absolute_intermediates": [
+    [
+      "scored_0051",
+      277,
+      32,
+      245
+    ],
+    [
+      "scored_0218",
+      276,
+      32,
+      244
+    ],
+    [
+      "scored_0321",
+      275,
+      32,
+      243
+    ],
+    [
+      "scored_0762",
+      273,
+      31,
+      242
+    ],
+    [
+      "scored_0729",
+      273,
+      32,
+      241
+    ],
+    [
+      "scored_0069",
+      272,
+      32,
+      240
+    ],
+    [
+      "scored_0183",
+      272,
+      32,
+      240
+    ],
+    [
+      "scored_0450",
+      272,
+      32,
+      240
+    ],
+    [
+      "scored_0774",
+      272,
+      32,
+      240
+    ],
+    [
+      "scored_0982",
+      271,
+      31,
+      240
+    ]
+  ],
+  "columns": {
+    "top_by_intermediates_per_target": [
+      "puzzle_id",
+      "instructions",
+      "missing_targets",
+      "useful_intermediates",
+      "intermediates_per_target"
+    ],
+    "top_by_absolute_intermediates": [
+      "puzzle_id",
+      "instructions",
+      "missing_targets",
+      "useful_intermediates"
+    ]
+  },
+  "note": "Diagnostic summary only; no raw puzzle values or program instructions are included. Full per-puzzle results can be regenerated from the pinned input and candidate hashes."
+}
