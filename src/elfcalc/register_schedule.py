@@ -12,9 +12,8 @@ from typing import Sequence
 from .machine import ArithmeticMachine, Instruction, MachineError, REGISTER_COUNT
 
 
-def _reorder_for_liveness(operations: Sequence[object], starting_values: Sequence[int]) -> tuple[object, ...]:
-    """Topologically reorder ready DAG nodes to reduce simultaneously live values."""
-    pending = list(enumerate(operations))
+def _reorder_for_liveness(operations: Sequence[object], starting_values: Sequence[int],\n                          ordering: str = "balanced") -> tuple[object, ...]:\n    """Topologically reorder ready DAG nodes using a deterministic policy."""
+    if ordering not in {"balanced", "free_registers", "target_first", "reverse_stable"}:\n        raise ValueError(f"unknown scheduling order: {ordering!r}")\n    pending = list(enumerate(operations))
     remaining = Counter()
     for operation in operations:
         remaining[operation.left] += 1
@@ -35,7 +34,7 @@ def _reorder_for_liveness(operations: Sequence[object], starting_values: Sequenc
             if remaining[op.result] > 0:
                 live_after += 1
             is_target = bool(getattr(op, "is_target", False))
-            ranked.append(((live_after, -freed, not is_target, op.result, index), index, op))
+            if ordering == "free_registers":\n                rank = (-freed, live_after, not is_target, op.result, index)\n            elif ordering == "target_first":\n                rank = (not is_target, live_after, -freed, op.result, index)\n            elif ordering == "reverse_stable":\n                rank = (live_after, -freed, not is_target, -op.result, -index)\n            else:\n                rank = (live_after, -freed, not is_target, op.result, index)\n            ranked.append((rank, index, op))
         _, chosen_index, chosen = min(ranked, key=lambda item: item[0])
         ordered.append(chosen)
         remaining[chosen.left] -= 1
@@ -85,7 +84,7 @@ def schedule_value_dag(operations: Sequence[object], starting_values: Sequence[i
     if type(value_limit) is not int or value_limit <= 0:
         raise ValueError("value_limit must be a positive integer")
 
-    operations = _reorder_for_liveness(operations, starting_values)
+    operations = _reorder_for_liveness(operations, starting_values, ordering)
 
     remaining = Counter()
     for operation in operations:
