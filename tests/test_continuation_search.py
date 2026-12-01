@@ -53,5 +53,26 @@ class ContinuationSearchTests(unittest.TestCase):
         self.assertEqual(plan.missing_targets, (10,))
 
 
+    def test_planner_accepts_exact_sparse_frontier(self):
+        frontier = (2, 3) + (None,) * 46
+        plan = plan_depth_layered_continuation(
+            (2, 3), (10,), 100,
+            max_intermediate_depth=1,
+            max_intermediate_nodes=2,
+            max_states=512,
+            frontier_registers=frontier,
+        )
+        self.assertEqual(plan.covered_targets, frozenset((10,)))
+        from elfcalc.register_schedule import schedule_value_dag_frontier_alternatives
+        schedules = schedule_value_dag_frontier_alternatives(
+            plan.operations, frontier, 100
+        )
+        self.assertTrue(schedules)
+        self.assertTrue(all(
+            all(0 <= instruction.destination < 48 for instruction in program)
+            for _name, program in schedules
+        ))
+
+
 if __name__ == "__main__":
     unittest.main()
