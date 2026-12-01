@@ -6,11 +6,12 @@ and replay proposals against the original VM before accepting them.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from typing import Iterable
 
 from .bounded_search import _cached_pair_recipes
-from .register_schedule import estimate_peak_live_values, schedule_value_dag
+from .register_schedule import (
+    estimate_peak_live_values, schedule_value_dag_alternatives,
+)
 from .shared_intermediate import PlannedOperation, SharedIntermediatePlan
 
 
@@ -33,9 +34,11 @@ def _proposal_rank(
 ) -> tuple:
     try:
         peak = estimate_peak_live_values(operations, starts)
-        # Allocation is a stronger feasibility signal than the abstract peak
-        # estimate; this still is not a replay of the original prefix.
-        schedule_value_dag(operations, starts, 10**18)
+        # Each ordering is independently allocated and VM-replayed. This is
+        # still not a replay of the original prefix or its physical registers.
+        schedules = schedule_value_dag_alternatives(operations, starts, 10**18)
+        if not schedules:
+            raise ValueError("no valid register schedule")
     except (ValueError, RuntimeError):
         peak = 10**9
     return (
@@ -70,6 +73,8 @@ def plan_depth_layered_continuation(
     """
     starts = tuple(sorted(set(live_values)))
     goals = tuple(sorted(set(missing_targets)))
+    if type(value_limit) is not int or value_limit <= 0:
+        raise ValueError("value_limit must be a positive integer")
     if not starts:
         raise ValueError("live_values must contain at least one value")
     if any(type(v) is not int or v <= 0 or v > value_limit for v in starts + goals):
