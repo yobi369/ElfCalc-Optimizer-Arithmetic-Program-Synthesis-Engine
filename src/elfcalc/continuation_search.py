@@ -40,7 +40,8 @@ def _proposal_rank(
     try:
         peak = estimate_peak_live_values(operations, starts)
         # Each ordering is independently allocated and VM-replayed. This is
-        # still not a replay of the original prefix or its physical registers.
+        # Sparse-frontier mode preserves the original physical register layout;
+        # the complete prefix-plus-suffix program must still be replayed by caller.
         if frontier_registers is None:
             schedules = schedule_value_dag_alternatives(operations, starts, value_limit)
         else:
